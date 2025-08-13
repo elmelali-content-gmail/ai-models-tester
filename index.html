@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اختبار نماذج الذكاء الاصطناعي</title>
+    <meta name="description" content="موقع لاختبار نماذج الذكاء الاصطناعي المختلفة باللغة العربية">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤖</text></svg>">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <h1 class="title">
+                    <span class="icon">🤖</span>
+                    اختبار نماذج الذكاء الاصطناعي
+                </h1>
+                <div class="model-selector">
+                    <label for="modelSelect">النموذج المستخدم:</label>
+                    <select id="modelSelect" class="model-dropdown">
+                        <option value="deepseek/deepseek-chat-v3-0324:free">DeepSeek Chat V3 (مجاني)</option>
+                        <option value="deepseek/deepseek-r1-0528:free">DeepSeek R1 (مجاني)</option>
+                    </select>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main">
+            <!-- Settings Panel -->
+            <aside class="settings-panel" id="settingsPanel">
+                <h3>⚙️ الإعدادات</h3>
+                <div class="setting-group">
+                    <label for="apiKey">مفتاح API:</label>
+                    <input type="password" id="apiKey" placeholder="أدخل مفتاح OpenRouter API">
+                    <small>سيتم حفظه محلياً وتشفيره</small>
+                </div>
+                <div class="setting-group">
+                    <label for="temperature">درجة الإبداع (Temperature):</label>
+                    <input type="range" id="temperature" min="0" max="2" step="0.1" value="0.7">
+                    <span id="temperatureValue">0.7</span>
+                </div>
+                <div class="setting-group">
+                    <label for="maxTokens">أقصى عدد كلمات:</label>
+                    <input type="number" id="maxTokens" min="10" max="4000" value="1000">
+                </div>
+                <button class="btn-secondary" onclick="saveSettings()">💾 حفظ الإعدادات</button>
+            </aside>
+
+            <!-- Chat Area -->
+            <section class="chat-section">
+                <!-- Toolbar -->
+                <div class="toolbar">
+                    <button class="btn-icon" onclick="toggleSettings()" title="الإعدادات">⚙️</button>
+                    <button class="btn-icon" onclick="clearChat()" title="مسح المحادثة">🗑️</button>
+                    <button class="btn-icon" onclick="exportChat()" title="تصدير كـ Markdown">💾</button>
+                    <button class="btn-icon" onclick="copyLastResponse()" title="نسخ آخر رد">📋</button>
+                    <div class="status-indicator" id="statusIndicator">
+                        <span class="status-text">جاهز</span>
+                    </div>
+                </div>
+
+                <!-- Messages Container -->
+                <div class="messages-container" id="messagesContainer">
+                    <div class="welcome-message">
+                        <h3>مرحباً بك في اختبار نماذج الذكاء الاصطناعي! 👋</h3>
+                        <p>أدخل مفتاح API الخاص بك في الإعدادات، ثم ابدأ المحادثة أدناه</p>
+                        <div class="quick-questions">
+                            <h4>أسئلة سريعة للتجربة:</h4>
+                            <button class="quick-btn" onclick="askQuickQuestion('اكتب لي قصة قصيرة عن الذكاء الاصطناعي')">قصة عن الذكاء الاصطناعي</button>
+                            <button class="quick-btn" onclick="askQuickQuestion('اشرح لي مفهوم التعلم الآلي بطريقة بسيطة')">شرح التعلم الآلي</button>
+                            <button class="quick-btn" onclick="askQuickQuestion('ما هي أفضل الممارسات في البرمجة؟')">أفضل ممارسات البرمجة</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Input Area -->
+                <div class="input-area">
+                    <div class="input-container">
+                        <textarea 
+                            id="messageInput" 
+                            placeholder="اكتب رسالتك هنا... (اضغط Ctrl+Enter للإرسال)"
+                            rows="3"
+                        ></textarea>
+                        <button id="sendButton" class="send-btn" onclick="sendMessage()">
+                            <span class="send-text">إرسال</span>
+                            <span class="send-icon">📤</span>
+                        </button>
+                    </div>
+                    <div class="input-footer">
+                        <span class="char-count" id="charCount">0 حرف</span>
+                        <span class="model-info" id="modelInfo">DeepSeek Chat V3</span>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Statistics Panel -->
+        <aside class="stats-panel" id="statsPanel">
+            <h3>📊 الإحصائيات</h3>
+            <div class="stat-item">
+                <span class="stat-label">عدد الرسائل:</span>
+                <span class="stat-value" id="messageCount">0</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">الوقت المستغرق:</span>
+                <span class="stat-value" id="totalTime">0 ثانية</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">عدد الكلمات:</span>
+                <span class="stat-value" id="wordCount">0</span>
+            </div>
+        </aside>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>تم تطويره بـ ❤️ لاختبار نماذج الذكاء الاصطناعي | <a href="https://github.com/elmelali-content-gmail/ai-models-tester" target="_blank">GitHub</a></p>
+    </footer>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-spinner"></div>
+        <p>جاري معالجة طلبك...</p>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/config.js"></script>
+    <script src="js/script.js"></script>
+</body>
+</html>
